@@ -65,7 +65,7 @@ function Create() {
         <div className="row justify-content-center">
           <div className="col-md-8 col-lg-6">
             <div className="card shadow-sm">
-              <div className="card-header bg-primary text-white">
+              <div className="card-header bg-success text-white">
                 <h4 className="mb-0">Create New User</h4>
               </div>
               <div className="card-body p-4">
@@ -90,8 +90,8 @@ function Create() {
                     <input type="file" onChange={(e) => setprofileimg(e.target.value)} value={getprofileimg} className="form-control" accept="image/*" />
                   </div> */}
 
-                  <div className="d-flex justify-content-end gap-2">
-                    <button type="submit" className="btn btn-primary">Create</button>
+                  <div className="d-flex justify-content-center gap-2 ">
+                    <button type="submit" className="btn btn-success w-100">Create</button>
                   </div>
                 </form>
               </div>

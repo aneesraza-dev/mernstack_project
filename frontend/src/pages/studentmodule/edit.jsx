@@ -24,7 +24,7 @@ function Edit() {
         <div className="row justify-content-center">
           <div className="col-md-8 col-lg-6">
             <div className="card shadow-sm">
-              <div className="card-header bg-primary text-white">
+              <div className="card-header bg-success text-white">
                 <h4 className="mb-0">Edit User</h4>
               </div>
               <div className="card-body p-4">
@@ -50,8 +50,7 @@ function Edit() {
                   </div>
 
                   <div className="d-flex justify-content-end gap-2">
-                    <a href="index.html" className="btn btn-secondary">Cancel</a>
-                    <button type="submit" className="btn btn-primary">Update User</button>
+                    <button type="submit" className="btn btn-success w-100">Update User</button>
                   </div>
                 </form>
               </div>

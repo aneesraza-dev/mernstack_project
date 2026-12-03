@@ -32,7 +32,7 @@ function Index() {
         <div className="card shadow-sm">
           <div className="card-body p-0">
             <table className="table table-hover align-middle mb-0">
-              <thead className="table-dark">
+              <thead className="table-success">
                 <tr>
                   <th>#</th>
                   <th>Profile</th>
@@ -53,7 +53,7 @@ function Index() {
                       <td>{student.age}</td>
                       <td className="text-end d-flex gap-2">
                         <Link to={`edit/${student._id}`} className="btn btn-sm btn-primary">Edit</Link>
-                        <button className="btn btn-sm btn-danger">Delete</button>
+                        <button className="btn btn-sm btn-dark">Delete</button>
                       </td>
                     </tr>
                   ))
