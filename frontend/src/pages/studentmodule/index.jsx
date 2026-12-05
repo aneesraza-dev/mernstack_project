@@ -7,6 +7,20 @@ import api from "../../api/api.js";
 
 function Index() {
   const [getstudent, setstudent] = useState([]);
+  const deleteaction = async (id)=>{
+    try{
+      await api.delete(`/student/delete/${id}`).then(
+        response=>{
+          console.log("output: "+response);
+        }
+      );
+
+    }
+    catch(error){
+      console.error("error :"+error);
+    }
+  }
+
 
   useEffect(() => {
 
@@ -53,7 +67,7 @@ function Index() {
                       <td>{student.age}</td>
                       <td className="text-end d-flex gap-2">
                         <Link to={`edit/${student._id}`} className="btn btn-sm btn-primary">Edit</Link>
-                        <button className="btn btn-sm btn-dark">Delete</button>
+                        <button onClick={()=>deleteaction(student._id)} className="btn btn-sm btn-dark">Delete</button>
                       </td>
                     </tr>
                   ))

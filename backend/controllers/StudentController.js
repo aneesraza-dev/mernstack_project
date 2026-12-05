@@ -69,7 +69,7 @@ const create = async (req, res) => {
 }
 const edit = async (req, res) => {
     try {
-        const filterstudent = await studentmodel.find(req.params.id);
+        const filterstudent = await studentmodel.findById(req.params.id);
         return res.json(
             {
                 "status": 200,
@@ -87,4 +87,55 @@ const edit = async (req, res) => {
 }
 
 
-module.exports = { index, create, edit };
+const updateaction = async (req,res) => {
+    try { 
+          const { fullname, email, age, profileimage } = req.body;
+
+           const student = await studentmodel.findByIdAndUpdate(req.params.id,{
+            fullname,
+            email,
+            age,
+            profileimage
+        });
+
+
+        if (!student) {
+            res.json({
+                "status": 500,
+                "message": "Internal Server Error :" + student
+            });
+
+        }
+
+        res.json({
+            "status": 200,
+            "message": "Data Updated Successfully"
+        });
+
+    }
+    catch (error) {
+        console.error("error: " + error);
+    }
+}
+
+const deleteaction = async (req, res) => {
+
+    try {
+        const student = await studentmodel.findByIdAndDelete(req.params.id);
+
+        return res.json(
+            {
+                "status": 200,
+                "message": "Data Deleted Successfully"
+            }
+        );
+
+
+    }
+    catch (error) {
+        console.error("error :" + error);
+    }
+}
+
+
+module.exports = { index, create, edit, deleteaction, updateaction };
