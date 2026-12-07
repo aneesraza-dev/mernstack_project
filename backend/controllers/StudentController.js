@@ -1,4 +1,7 @@
+const multer = require("multer");
+const path = require("path");
 const studentmodel = require("../models/StudentModel.js");
+
 
 const index = async (req, res) => {
 
@@ -32,41 +35,67 @@ const index = async (req, res) => {
 const create = async (req, res) => {
     try {
 
+        const imagedata = multer.diskStorage({
+            destination: (req, file, cb) => {
+                cb(null, "uploads/images/");
+            },
 
-        const { fullname, email, age, profileimage } = req.body;
-
-
-        const student = studentmodel.create({
-            fullname,
-            email,
-            age,
-            profileimage
+            filename: (req, file, cb) => {
+                const filename = Date.now() + path.extname(file.originalname);
+                cb(null, filename);
+            }
         });
 
+        const upload = multer({ storage: imagedata }).single("profileimage");
 
-        if (!student) {
-            res.json({
-                "status": 500,
-                "message": "Internal Server Error :" + student
-            });
+        upload(req, res, async (error) => {
 
-        }
+            try {
 
-        res.json({
-            "status": 200,
-            "message": "data Added Successfully"
+                if (error) {
+                    return res.json({
+                        status: 400,
+                        message: "Image Error: " + error.message
+                    });
+                }
+
+                const { fullname, email, age } = req.body;
+
+                const filenames = req.file
+                    ? "uploads/images/" + req.file.filename
+                    : "";
+
+                const student = await studentmodel.create({
+                    fullname,
+                    email,
+                    age,
+                    profileimage: filenames
+                });
+
+                return res.json({
+                    status: 200,
+                    message: "Data Added Successfully",
+                    data: student
+                });
+
+            }
+            catch (error) {
+                return res.json({
+                    status: 500,
+                    message: error.message
+                });
+            }
+
         });
-
-
 
     }
     catch (error) {
-        res.json({
-            "status": 404,
-            "message": error
+        return res.json({
+            status: 500,
+            message: error.message
         });
     }
-}
+};
 const edit = async (req, res) => {
     try {
         const filterstudent = await studentmodel.findById(req.params.id);
@@ -87,11 +116,11 @@ const edit = async (req, res) => {
 }
 
 
-const updateaction = async (req,res) => {
-    try { 
-          const { fullname, email, age, profileimage } = req.body;
+const updateaction = async (req, res) => {
+    try {
+        const { fullname, email, age, profileimage } = req.body;
 
-           const student = await studentmodel.findByIdAndUpdate(req.params.id,{
+        const student = await studentmodel.findByIdAndUpdate(req.params.id, {
             fullname,
             email,
             age,

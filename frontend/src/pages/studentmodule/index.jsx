@@ -61,7 +61,7 @@ function Index() {
                   getstudent.map((student, index) => (
                     <tr>
                       <td>{index+1}</td>
-                      <td><img src={student.profileimage} className="rounded-circle" width="45" height="45" alt="avatar" /></td>
+                      <td><img src={`http://localhost:5000/`+student.profileimage} className="rounded-circle" width="45" height="45" alt="avatar" /></td>
                       <td>{student.fullname}</td>
                       <td>{student.email}</td>
                       <td>{student.age}</td>
