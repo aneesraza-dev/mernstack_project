@@ -12,6 +12,7 @@ function Edit() {
   const [getemail, setemail] = useState("");
   const [getage, setage] = useState("");
   const [getprofileimg, setprofileimg] = useState("");
+  const [getnewprofileimg, setnewprofileimg] = useState(null);
 
   useEffect(() => {
 
@@ -21,6 +22,7 @@ function Edit() {
         setfullname(studentdata.fullname);
         setemail(studentdata.email);
         setage(studentdata.age);
+        setprofileimg(studentdata.profileimage);
       }
     );
   }, [id]);
@@ -29,14 +31,23 @@ function Edit() {
     e.preventDefault();
 
     try {
+      const formdata = new FormData();
+      formdata.append("fullname", getfullname);
+      formdata.append("email", getemail);
+      formdata.append("age", getage);
+      formdata.append("profileimage", getprofileimg);
+      if(getnewprofileimg){
+        
+        formdata.append("profileimage", getnewprofileimg);
+      }
+      const repsonse = await api.put(`/student/update/${id}`,formdata);
+      //    {
 
-      const repsonse = await api.put(`/student/update/${id}`, {
-
-        fullname: getfullname,
-        email: getemail,
-        age: getage,
-        profileimage: getprofileimg,
-      });
+      //   fullname: getfullname,
+      //   email: getemail,
+      //   age: getage,
+      //   profileimage: getprofileimg,
+      // });
       alert("Data Updated Successfully");
       navigate('/');
 
@@ -59,7 +70,9 @@ function Edit() {
               </div>
               <div className="card-body p-4">
                 <form onSubmit={updateaction}>
+                  <img src={`http://localhost:5000/` + getprofileimg} style={{ width: "100px", height: "100px" }} />
                   <div className="mb-3">
+
                     <label className="form-label">Full Name</label>
                     <input type="text" className="form-control" placeholder="Enter full name" onChange={(e) => setfullname(e.target.value)} value={getfullname} />
                   </div>
@@ -74,10 +87,11 @@ function Edit() {
                     <input type="number" className="form-control" placeholder="Enter age" min="1" onChange={(e) => setage(e.target.value)} value={getage} />
                   </div>
 
-                  {/* <div className="mb-4">
+                  <div className="mb-4">
                     <label className="form-label">Profile Image</label>
-                    <input type="file" className="form-control" accept="image/*" />
-                  </div> */}
+
+                    <input type="file" onChange={(e) => setprofileimg(e.target.files[0])} className="form-control" accept="image/*" />
+                  </div>
 
                   <div className="d-flex justify-content-end gap-2">
                     <button type="submit" className="btn btn-success w-100">Update User</button>

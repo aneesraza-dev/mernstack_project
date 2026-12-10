@@ -1,4 +1,5 @@
 const multer = require("multer");
+const fs = require("fs");
 const path = require("path");
 const studentmodel = require("../models/StudentModel.js");
 
@@ -96,6 +97,7 @@ const create = async (req, res) => {
         });
     }
 };
+
 const edit = async (req, res) => {
     try {
         const filterstudent = await studentmodel.findById(req.params.id);
@@ -116,36 +118,92 @@ const edit = async (req, res) => {
 }
 
 
+
 const updateaction = async (req, res) => {
-    try {
-        const { fullname, email, age, profileimage } = req.body;
 
-        const student = await studentmodel.findByIdAndUpdate(req.params.id, {
-            fullname,
-            email,
-            age,
-            profileimage
-        });
+    const storage = multer.diskStorage({
 
+        destination: (req, file, cb) => {
+            cb(null, "uploads/images/");
+        },
 
-        if (!student) {
-            res.json({
-                "status": 500,
-                "message": "Internal Server Error :" + student
+        filename: (req, file, cb) => {
+            const filename = Date.now() + path.extname(file.originalname);
+            cb(null, filename);
+        }
+
+    });
+
+    const upload = multer({ storage: storage }).single("profileimage");
+
+    upload(req, res, async (error) => {
+
+        try {
+
+            if (error) {
+                return res.json({
+                    status: 400,
+                    message: error.message
+                });
+            }
+
+            const { fullname, email, age } = req.body;
+
+            let studentfilter = await studentmodel.findById(req.params.id);
+
+            if (!studentfilter) {
+                return res.json({
+                    status: 404,
+                    message: "Student Not Found"
+                });
+            }
+
+            let filename = studentfilter.profileimage;
+
+            if (req.file) {
+
+                filename = "uploads/images/" + req.file.filename;
+
+                if (studentfilter.profileimage &&
+                    fs.existsSync(studentfilter.profileimage)) {
+
+                    fs.unlinkSync(studentfilter.profileimage);
+
+                }
+
+            }
+
+            const student = await studentmodel.findByIdAndUpdate(
+                req.params.id,
+                {
+                    fullname,
+                    email,
+                    age,
+                    profileimage: filename
+                },
+                { new: true }
+            );
+
+            return res.json({
+                status: 200,
+                message: "Data Updated Successfully",
+                data: student
+            });
+
+        }
+        catch (error) {
+
+            return res.json({
+                status: 500,
+                message: error.message
             });
 
         }
 
-        res.json({
-            "status": 200,
-            "message": "Data Updated Successfully"
-        });
+    });
 
-    }
-    catch (error) {
-        console.error("error: " + error);
-    }
-}
+};
+
 
 const deleteaction = async (req, res) => {
 
